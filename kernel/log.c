@@ -51,9 +51,6 @@ struct log_globals {
 
 struct log_globals log_global = {0};
 
-/* NULL until the blob has been stamped, which only an unpatched image should
- * ever hit. The table cannot go stale any more: it is written into the linked
- * kernel after the fact, so it always describes this exact image */
 static const struct kernel_syms_hdr *syms_header(void) {
     const struct kernel_syms_hdr *hdr = (const void *) kernel_syms_blob;
 
@@ -83,9 +80,6 @@ static const char *find_symbol(uint64_t addr, uint64_t *out_sym_addr) {
     const struct kernel_sym *tab = (const void *) (hdr + 1);
     const char *strtab = kernel_syms_blob + hdr->strtab_off;
 
-    /* Sorted by address, so bisect for the last entry at or below addr. Worth
-     * it here: this runs from panic paths where a scan of every symbol is the
-     * last thing we want */
     uint32_t lo = 0, hi = hdr->count;
     while (lo < hi) {
         uint32_t mid = lo + (hi - lo) / 2;
@@ -649,8 +643,6 @@ static bool stack_addr_readable(uint64_t addr) {
     return vmm_get_phys(PAGE_ALIGN_DOWN(addr)) != (uintptr_t) -1;
 }
 
-/* Frame holds caller's saved rbp at [0] and ret addr at [1], so both
- * qwords have to be there */
 static bool stack_frame_readable(uint64_t frame) {
     if (!frame || (frame & (sizeof(uint64_t) - 1)))
         return false;

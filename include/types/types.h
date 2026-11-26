@@ -155,6 +155,9 @@ ct_assert_same_size(any_fn_t, uintptr_t);
 #define NICE_MAX 19
 #define NICE_MIN -20
 
+#undef SSIZE_MAX
+#undef SSIZE_MIN
+
 #define SSIZE_MAX ((ssize_t) (SIZE_MAX >> 1))
 #define SSIZE_MIN ((ssize_t) (-SSIZE_MAX - 1))
 
